@@ -22,7 +22,7 @@ PAIR_SECONDS = 120
 # 電池を優先するなら pomera-btkbd.service に Environment=BTKBD_WIFI_OFF=1 を追加する
 WIFI_OFF = os.environ.get("BTKBD_WIFI_OFF", "0") == "1"
 # 送信中の画面の明るさ(0〜255)。0にすると画面を消す。既定は暗めに残してポメラの画面も見えるようにする
-DIM = os.environ.get("BTKBD_DIM", "10")
+DIM = os.environ.get("BTKBD_DIM", "40")
 
 # ブートキーボード(レポートID 1)+LED出力
 HID_DESC = "".join([
