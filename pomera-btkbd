@@ -21,6 +21,8 @@ PAIR_SECONDS = 120
 # 送信中にWi-Fiも切るか(既定は切らない。切るとTailscale/SSHも切れるため)。
 # 電池を優先するなら pomera-btkbd.service に Environment=BTKBD_WIFI_OFF=1 を追加する
 WIFI_OFF = os.environ.get("BTKBD_WIFI_OFF", "0") == "1"
+# 送信中の画面の明るさ(0〜255)。0にすると画面を消す。既定は暗めに残してポメラの画面も見えるようにする
+DIM = os.environ.get("BTKBD_DIM", "10")
 
 # ブートキーボード(レポートID 1)+LED出力
 HID_DESC = "".join([
@@ -427,8 +429,8 @@ class Keyboard:
                 log("hciconfig", e)
 
     def screen(self, on):
-        """送信中は画面を消して電池を節約する。
-        bl_power(電源断)だと入力が止まったので、明るさを0にするだけにして、元の明るさを覚えて戻す"""
+        """送信中は画面を暗く(BTKBD_DIM、0なら消灯)して電池を節約する。
+        bl_power(電源断)だと入力が止まったので、明るさを下げるだけにして、元の明るさを覚えて戻す"""
         bl = "/sys/class/backlight/backlight/brightness"
         try:
             if on and self.saved_brightness is not None:
@@ -440,7 +442,7 @@ class Keyboard:
                 with open(SAVED_BL, "w") as f:  # 異常終了時にExecStopPostで戻す用
                     f.write(self.saved_brightness + "\n")
                 with open(bl, "w") as f:
-                    f.write("0")
+                    f.write(DIM)
         except OSError as e:
             log("backlight", e)
 
