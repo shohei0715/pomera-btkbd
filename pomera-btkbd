@@ -18,6 +18,9 @@ SAVED_BL = RUN + "/brightness"
 PSM_CTRL, PSM_INTR = 0x11, 0x13
 EVIOCGRAB = 0x40044590
 PAIR_SECONDS = 120
+# 送信中にWi-Fiも切るか(既定は切らない。切るとTailscale/SSHも切れるため)。
+# 電池を優先するなら pomera-btkbd.service に Environment=BTKBD_WIFI_OFF=1 を追加する
+WIFI_OFF = os.environ.get("BTKBD_WIFI_OFF", "0") == "1"
 
 # ブートキーボード(レポートID 1)+LED出力
 HID_DESC = "".join([
@@ -455,8 +458,8 @@ class Keyboard:
     def update_screen(self):
         sending = bool(self.mode == "remote" and self.intr and time.time() >= self.pairing_until)
         self.screen(not sending)
-        # デバッグ中(/run/pomera-btkbd/debug がある)はSSHで様子を見られるようWi-Fiを残す
-        self.wifi(not sending or os.path.exists(RUN + "/debug"))
+        # Wi-Fiは BTKBD_WIFI_OFF=1 のときだけ切る。デバッグ中(/run/pomera-btkbd/debug)は常に残す
+        self.wifi(not (sending and WIFI_OFF) or os.path.exists(RUN + "/debug"))
 
     def command(self, cmd):
         log("command", cmd)

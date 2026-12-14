@@ -8,7 +8,8 @@ Debian化した **KING JIM ポメラ DM250** を、iPadなどにつなげる **B
 
 - クラシックBluetoothのHIDキーボードとして、iPad・Mac・Windows・Androidなどにつながる(iPad・Windows 11で確認)
 - 送信中はポメラ自身のターミナルに文字が入らない(入力デバイスを独占)
-- 送信中は**画面(バックライト)とWi-Fiを自動で切って**電池を節約。ポメラに戻すと復帰
+- 送信中は**画面(バックライト)を自動で消して**電池を節約。ポメラに戻すと復帰
+- Wi-Fiは既定では切りません(SSH/Tailscaleがつながったまま)。電池を優先して送信中にWi-Fiも切るには、`pomera-btkbd.service` の `[Service]` に `Environment=BTKBD_WIFI_OFF=1` を追加
 - 右シフトと左Alt(DM250ではキーボード本体ではなく gpio-keys から来る)も送る
 - 日本語入力の切り替え用に **iPadの地球儀キー** を送る
 - 最後につないだ相手に、こちらから自動で再接続する(送信モード中は5秒ごとに再試行)
@@ -71,7 +72,7 @@ sudo sh install.sh
 
 ## デバッグ
 
-`sudo touch /run/pomera-btkbd/debug` で、送ったキーを journal に記録し、送信中も Wi-Fi を切らなくなります(SSH で様子を見るため)。
+`sudo touch /run/pomera-btkbd/debug` で、送ったキーを journal に記録します。`BTKBD_WIFI_OFF=1` のときも Wi-Fi を切らなくなります(SSH で様子を見るため)。
 
 ```sh
 sudo journalctl -u pomera-btkbd -f
